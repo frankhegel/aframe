@@ -18,8 +18,8 @@
 
 <a-scene
   xr-mode-ui="XRMode: xr"
-  webxr="optionalFeatures: hit-test, local-floor"
-  ar-hit-test="target: #objekt"
+  webxr="optionalFeatures: hit-test, anchors, local-floor"
+  ar-hit-test="target: #objekt; type: map"
   shadow="type: pcfsoft">
 
   <!-- Nur am Rechner / in VR sichtbar, in AR automatisch ausgeblendet -->
@@ -64,6 +64,12 @@
   scene.addEventListener('ar-hit-test-select', () => {
     objekt.setAttribute('visible', true);
   });
+
+  // Kontrollmeldungen in der Konsole (Cmd+Opt+J)
+  ['enter-vr', 'ar-hit-test-start', 'ar-hit-test-achieved',
+   'ar-hit-test-select-start', 'ar-hit-test-select'].forEach(name =>
+    scene.addEventListener(name, () =>
+      console.log('[AR]', name, scene.is('ar-mode') ? '(AR-Modus)' : '')));
 
   scene.addEventListener('exit-vr', () => {
     objekt.setAttribute('visible', true);
