@@ -17,15 +17,14 @@
 -->
 
 <a-scene
+  xr-mode-ui="XRMode: xr"
   webxr="optionalFeatures: hit-test, local-floor"
   ar-hit-test="target: #objekt"
   shadow="type: pcfsoft">
 
   <!-- Nur am Rechner / in VR sichtbar, in AR automatisch ausgeblendet -->
   <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
-  <a-plane rotation="-90 60 0" width="1.2" height="1.5" color="#7aa36b" hide-on-enter-ar
-  position="0 0 -3"
-  ></a-plane>
+  <a-plane rotation="-90 0 0" width="10" height="10" color="#7aa36b" hide-on-enter-ar></a-plane>
 
   <!-- Licht -->
   <a-entity light="type: ambient; intensity: 0.6"></a-entity>
@@ -37,10 +36,10 @@
     Sein Ursprung (0 0 0) ist der Punkt auf der Fläche.
     Deshalb liegt der Quader um die halbe Höhe nach oben verschoben.
   -->
-  <a-entity id="objekt" position="0 0 -3">
+  <a-entity id="objekt" position="0 0 -1.5">
 
-    <!-- Quader: 40 × 40 × 40 cm -->
-    <a-box width="0.4" height="0.4" depth="0.4"
+    <!-- Quader: 20 × 30 × 20 cm -->
+    <a-box width="0.2" height="0.3" depth="0.2"
            position="0 0.15 0"
            color="#e0533d"
            shadow="cast: true"></a-box>
