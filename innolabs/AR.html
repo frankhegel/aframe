@@ -18,6 +18,7 @@
 
 <a-scene
   xr-mode-ui="XRMode: xr"
+  renderer="alpha: true"
   webxr="optionalFeatures: hit-test, anchors, local-floor"
   ar-hit-test="target: #objekt; type: map"
   shadow="type: pcfsoft">
@@ -25,6 +26,9 @@
   <!-- Nur am Rechner / in VR sichtbar, in AR automatisch ausgeblendet -->
   <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
   <a-plane rotation="-90 0 0" width="10" height="10" color="#7aa36b" hide-on-enter-ar></a-plane>
+
+  <!-- Eigene Kamera (wie im funktionierenden AR-Test 2) -->
+  <a-entity camera look-controls wasd-controls position="0 1.6 0"></a-entity>
 
   <!-- Licht -->
   <a-entity light="type: ambient; intensity: 0.6"></a-entity>
