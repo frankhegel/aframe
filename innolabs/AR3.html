@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>AR-Test 3 – Flächenerkennung mit Anzeige</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <script>
+    // Meldungstafel in der Brille
+    const lines = [];
+    function log(msg) {
+      lines.push(String(msg));
+      while (lines.length > 9) lines.shift();
+      const t = document.querySelector('#debug');
+      if (t) t.setAttribute('value', lines.join('\n'));
+      console.log('[AR-Test]', msg);
+    }
+    window.addEventListener('error', e => log('FEHLER: ' + e.message));
+    window.addEventListener('unhandledrejection', e => log('FEHLER: ' + (e.reason && e.reason.message || e.reason)));
+
+    AFRAME.registerComponent('status', {
+      init() {
+        const s = this.el;
+        log('Seite geladen');
+
+        s.addEventListener('enter-vr', () => {
+          log('Sitzung gestartet, AR: ' + s.is('ar-mode'));
+          const session = s.renderer.xr.getSession();
+          if (session && session.enabledFeatures) {
+            log('Features: ' + session.enabledFeatures.join(', '));
+          } else {
+            log('Features: (nicht abfragbar)');
+          }
+        });
+
+        s.addEventListener('ar-hit-test-start',        () => log('Hit-Test gestartet'));
+        s.addEventListener('ar-hit-test-achieved',     () => log('FLÄCHE GEFUNDEN'));
+        s.addEventListener('ar-hit-test-select-start', () => log('Trigger gedrückt'));
+        s.addEventListener('ar-hit-test-select',       () => log('QUADER PLATZIERT'));
+        s.addEventListener('exit-vr',                  () => log('Sitzung beendet'));
+      }
+    });
+  </script>
+</head>
+<body>
+<a-scene
+  xr-mode-ui="XRMode: xr"
+  renderer="alpha: true"
+  webxr="optionalFeatures: hit-test, anchors, local-floor"
+  ar-hit-test="target: #objekt; type: map"
+  status>
+
+  <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
+  <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+  <a-entity light="type: directional; intensity: 0.8" position="1 3 1"></a-entity>
+
+  <!-- Kamera mit Meldungstafel -->
+  <a-entity camera look-controls wasd-controls position="0 1.6 0">
+    <a-text id="debug" value="..." position="0 -0.12 -0.8" width="0.5" align="left"
+            color="#ffffff" wrap-count="40"
+            geometry="primitive: plane; width: 0.55; height: 0.32"
+            material="color: #000; opacity: 0.6"></a-text>
+  </a-entity>
+
+  <!-- Quader: bleibt sichtbar. Start: 1,5 m vor dir auf dem Boden -->
+  <a-entity id="objekt" position="0 0 -1.5">
+    <a-box width="0.2" height="0.3" depth="0.2" position="0 0.15 0" color="#e0533d"></a-box>
+  </a-entity>
+
+</a-scene>
+</body>
+</html>
