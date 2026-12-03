@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AR-Quader auf Fläche</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+</head>
+<body>
+
+<!--
+  Ablauf in der Quest 3 / Android-Chrome:
+  1. Unten rechts auf "AR" tippen.
+  2. Auf Boden oder Tisch schauen – ein Kreis zeigt die erkannte Fläche.
+  3. Tippen (Trigger / Pinch / Finger) → der Quader steht dort.
+  Erneut tippen setzt ihn um.
+-->
+
+<a-scene
+  webxr="optionalFeatures: hit-test, local-floor"
+  ar-hit-test="target: #objekt"
+  shadow="type: pcfsoft">
+
+  <!-- Nur am Rechner / in VR sichtbar, in AR automatisch ausgeblendet -->
+  <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
+  <a-plane rotation="-90 60 0" width="1.2" height="1.5" color="#7aa36b" hide-on-enter-ar
+  position="0 0 -3"
+  ></a-plane>
+
+  <!-- Licht -->
+  <a-entity light="type: ambient; intensity: 0.6"></a-entity>
+  <a-entity light="type: directional; intensity: 0.9; castShadow: true; shadowCameraVisible: false"
+            position="1 3 1.5"></a-entity>
+
+  <!--
+    Das platzierte Objekt.
+    Sein Ursprung (0 0 0) ist der Punkt auf der Fläche.
+    Deshalb liegt der Quader um die halbe Höhe nach oben verschoben.
+  -->
+  <a-entity id="objekt" position="0 0 -3">
+
+    <!-- Quader: 40 × 40 × 40 cm -->
+    <a-box width="0.4" height="0.4" depth="0.4"
+           position="0 0.15 0"
+           color="#e0533d"
+           shadow="cast: true"></a-box>
+
+    <!-- Unsichtbare Fläche, die nur den Schatten auf die echte Oberfläche wirft -->
+    <a-plane rotation="-90 0 0" width="1" height="1"
+             material="shader: shadow; opacity: 0.4"
+             shadow="receive: true"></a-plane>
+  </a-entity>
+
+</a-scene>
+
+<script>
+  // In AR den Quader erst zeigen, wenn er platziert wurde
+  const scene  = document.querySelector('a-scene');
+  const objekt = document.querySelector('#objekt');
+
+  scene.addEventListener('enter-vr', () => {
+    if (scene.is('ar-mode')) objekt.setAttribute('visible', false);
+  });
+
+  scene.addEventListener('ar-hit-test-select', () => {
+    objekt.setAttribute('visible', true);
+  });
+
+  scene.addEventListener('exit-vr', () => {
+    objekt.setAttribute('visible', true);
+    objekt.setAttribute('position', '0 0 -1.5');
+  });
+</script>
+
+</body>
+</html>
