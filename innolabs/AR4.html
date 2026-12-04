@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>AR-Test 4 – Quader ohne Flächenerkennung</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <script>
+    // Meldungstafel in der Brille
+    const lines = [];
+    function log(msg) {
+      lines.push(String(msg));
+      while (lines.length > 8) lines.shift();
+      const t = document.querySelector('#debug');
+      if (t) t.setAttribute('value', lines.join('\n'));
+      console.log('[AR-Test 4]', msg);
+    }
+    window.addEventListener('error', e => log('FEHLER: ' + e.message));
+
+    AFRAME.registerComponent('status', {
+      init() {
+        log('Seite geladen');
+        this.el.addEventListener('enter-vr', () => log('Sitzung gestartet, AR: ' + this.el.is('ar-mode')));
+        this.el.addEventListener('exit-vr', () => log('Sitzung beendet'));
+      }
+    });
+
+    // Strahl des Controllers trifft eine unsichtbare Bodenebene (Höhe 0 = echter Boden).
+    // Ring zeigt die Stelle, Trigger loslassen setzt den Quader dorthin.
+    AFRAME.registerComponent('boden-zeiger', {
+      init() {
+        this.boden = document.querySelector('#boden');
+        this.ring = document.querySelector('#ring');
+        this.objekt = document.querySelector('#objekt');
+        this.el.addEventListener('triggerdown', () => log('Trigger gedrückt'));
+        this.el.addEventListener('triggerup', () => {
+          const i = this.treffer();
+          if (i) {
+            this.objekt.object3D.position.set(i.point.x, 0, i.point.z);
+            log('QUADER PLATZIERT');
+          } else {
+            log('Kein Boden getroffen – tiefer zielen');
+          }
+        });
+      },
+      treffer() {
+        const rc = this.el.components.raycaster;
+        return rc ? rc.getIntersection(this.boden) : null;
+      },
+      tick() {
+        const i = this.treffer();
+        if (i) {
+          this.ring.object3D.visible = true;
+          this.ring.object3D.position.set(i.point.x, 0.005, i.point.z);
+        } else {
+          this.ring.object3D.visible = false;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+<a-scene
+  xr-mode-ui="XRMode: xr"
+  renderer="alpha: true"
+  webxr="optionalFeatures: local-floor"
+  status>
+
+  <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
+  <a-entity light="type: ambient; intensity: 0.8"></a-entity>
+  <a-entity light="type: directional; intensity: 0.8" position="1 3 1"></a-entity>
+
+  <!-- Kamera mit Meldungstafel -->
+  <a-entity camera look-controls wasd-controls position="0 1.6 0">
+    <a-text id="debug" value="..." position="0 -0.12 -0.8" width="0.5" align="left"
+            color="#ffffff" wrap-count="40"
+            geometry="primitive: plane; width: 0.55; height: 0.3"
+            material="color: #000; opacity: 0.6"></a-text>
+  </a-entity>
+
+  <!-- Rechter Controller: Strahl nur auf den Boden -->
+  <a-entity laser-controls="hand: right"
+            raycaster="objects: #boden; far: 15; lineColor: #ffffff; lineOpacity: 0.6"
+            boden-zeiger></a-entity>
+  <a-entity laser-controls="hand: left" raycaster="objects: .nichts"></a-entity>
+
+  <!-- Unsichtbare Bodenebene auf Höhe des echten Bodens -->
+  <a-plane id="boden" rotation="-90 0 0" width="30" height="30"
+           material="transparent: true; opacity: 0; depthWrite: false"></a-plane>
+
+  <!-- Zielring -->
+  <a-ring id="ring" rotation="-90 0 0" radius-inner="0.08" radius-outer="0.11"
+          material="color: #ffffff; shader: flat; side: double" visible="false"></a-ring>
+
+  <!-- Quader: steht anfangs 1,5 m vor dir -->
+  <a-entity id="objekt" position="0 0 -1.5">
+    <a-box width="0.2" height="0.3" depth="0.2" position="0 0.15 0" color="#e0533d"></a-box>
+  </a-entity>
+
+</a-scene>
+</body>
+</html>
