@@ -11,7 +11,7 @@ AFRAME.registerComponent('setzen', {
     this.hit = () => this.el.components.raycaster?.getIntersection(boden);
     this.el.addEventListener('triggerup', () => {
       const i = this.hit();
-      if (i) document.querySelector('#box').object3D.position.set(i.point.x, 0.15, i.point.z);
+      if (i) document.querySelector('#box').object3D.position.set(i.point.x, 0.56, i.point.z);
     });
   },
   tick() {
@@ -22,7 +22,7 @@ AFRAME.registerComponent('setzen', {
 });
 
 AFRAME.registerComponent('drehen', {
-  schema: { speed: { default: 30 } }, // Grad pro Sekunde
+  schema: { speed: { default: 60 } }, // Grad pro Sekunde
   init() {
     this.x = 0;
     this.figur = document.querySelector('#box').object3D;
@@ -58,9 +58,9 @@ AFRAME.registerComponent('drehen', {
 
 
   <a-entity id="box" obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
-        position="0 0.85 -3"
+        position="0 0.56 -3"
         rotation="-90 360 -20"
-        scale="0.015  0.015 0.015"
+        scale="0.012  0.012 0.012"
         shadow="cast: true"
         shadow="receive: true"
   ></a-entity>
