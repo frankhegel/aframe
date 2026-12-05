@@ -40,10 +40,10 @@ AFRAME.registerComponent('setzen', {
       <a-asset-item id="your-3Dmodel-02-o" src="obj/Legofigur_Hegel_NEU.obj"></a-asset-item>
       <a-asset-item id="your-3Dmodel-02-m" src="obj/legofigur_hegel_neu_grob.mtl"></a-asset-item>
   </a-assets>
-  <a-entity obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
-        position="0 0.85 -3"
+  <a-entity id="box" obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
+        position="0 0.85 -2"
         rotation="-90 360 0"
-        scale="0.02  0.02 0.02"
+        scale="0.15  0.15 0.15"
         shadow="cast: true"
         shadow="receive: true"
         animation="property: rotation; to: -90 0 0; dur: 25000; loop: true; easing: linear;"
