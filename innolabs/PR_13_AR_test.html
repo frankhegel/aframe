@@ -20,12 +20,32 @@ AFRAME.registerComponent('setzen', {
     if (i) this.ring.position.set(i.point.x, 0.005, i.point.z);
   }
 });
+
+AFRAME.registerComponent('drehen', {
+  schema: { speed: { default: 30 } }, // Grad pro Sekunde
+  init() {
+    this.x = 0;
+    this.figur = document.querySelector('#box').object3D;
+    const merken = e => this.x = e.detail.x;
+    this.el.addEventListener('thumbstickmoved', merken);
+    this.el.addEventListener('trackpadmoved', merken);
+  },
+  tick(t, dt) {
+    if (Math.abs(this.x) < 0.1) return; // Totzone
+    this.figur.rotation.y -= this.x * THREE.MathUtils.degToRad(this.data.speed) * dt / 1000;
+  }
+});
 </script>
 </head>
 <body>
 <a-scene xr-mode-ui="XRMode: xr" renderer="alpha: true" webxr="optionalFeatures: local-floor">
+  <a-assets>
+      <a-asset-item id="your-3Dmodel-02-o" src="obj/Legofigur_Hegel_NEU.obj"></a-asset-item>
+      <a-asset-item id="your-3Dmodel-02-m" src="obj/legofigur_hegel_neu_grob.mtl"></a-asset-item>
+  </a-assets>
   <a-sky color="#9ec5e8" hide-on-enter-ar></a-sky>
   <a-entity laser-controls="hand: right" raycaster="objects: #boden" setzen></a-entity>
+  <a-entity laser-controls="hand: left" raycaster="objects: none; showLine: false" drehen></a-entity>
   <a-plane id="boden" rotation="-90 0 0" width="30" height="30" material="transparent: true; opacity: 0; depthWrite: false"></a-plane>
   <a-ring id="ring" rotation="-90 0 0" radius-inner="0.08" radius-outer="0.09" material="shader: flat" visible="false"></a-ring>
   
@@ -36,18 +56,14 @@ AFRAME.registerComponent('setzen', {
 
 
 
-  <a-assets>
-      <a-asset-item id="your-3Dmodel-02-o" src="obj/Legofigur_Hegel_NEU.obj"></a-asset-item>
-      <a-asset-item id="your-3Dmodel-02-m" src="obj/legofigur_hegel_neu_grob.mtl"></a-asset-item>
-  </a-assets>
+
   <a-entity id="box" obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
-        position="0 0.85 -2"
-        rotation="-90 360 0"
-        scale="0.15  0.15 0.15"
+        position="0 0.85 -3"
+        rotation="-90 360 -20"
+        scale="0.015  0.015 0.015"
         shadow="cast: true"
         shadow="receive: true"
-        animation="property: rotation; to: -90 0 0; dur: 25000; loop: true; easing: linear;"
-   ></a-entity>
+  ></a-entity>
 
 
 
