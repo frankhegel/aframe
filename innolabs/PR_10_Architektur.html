@@ -46,14 +46,17 @@
           schema: {
             ziel: { type: 'selector', default: '#box' },
             faktor: { default: 5 },   // lebensgross = 5 x Modellgroesse
+            hoehe: { default: 1 },    // lebensgross so viele Meter hoeher
             dauer: { default: 1000 }  // Millisekunden fuer den Uebergang
           },
           init() {
-            const setzeGroesse = s => this.data.ziel.setAttribute('animation__groesse', {
-              property: 'scale', to: `${s} ${s} ${s}`, dur: this.data.dauer, easing: 'easeInOutQuad'
-            });
-            this.el.addEventListener('ybuttondown', () => setzeGroesse(this.data.faktor));
-            this.el.addEventListener('xbuttondown', () => setzeGroesse(1));
+            const setzeGroesse = (s, y) => {
+              const anim = { dur: this.data.dauer, easing: 'easeInOutQuad' };
+              this.data.ziel.setAttribute('animation__groesse', { ...anim, property: 'scale', to: `${s} ${s} ${s}` });
+              this.data.ziel.setAttribute('animation__hoehe', { ...anim, property: 'object3D.position.y', to: y });
+            };
+            this.el.addEventListener('ybuttondown', () => setzeGroesse(this.data.faktor, this.data.hoehe));
+            this.el.addEventListener('xbuttondown', () => setzeGroesse(1, 0));
           }
         });
         </script>
@@ -62,8 +65,8 @@
 
     <a-scene xr-mode-ui="XRMode: xr" renderer="alpha: true" webxr="optionalFeatures: local-floor" shadow="type: pcfsoft">
       <a-assets>
-          <a-asset-item id="your-3Dmodel-02-o" src="obj/1madeleine_haus.obj"></a-asset-item>
-          <a-asset-item id="your-3Dmodel-02-m" src="obj/1madeleine_haus.mtl"></a-asset-item>
+          <a-asset-item id="your-3Dmodel-02-o" src="obj/Haus/1madeleine_haus.obj"></a-asset-item>
+          <a-asset-item id="your-3Dmodel-02-m" src="obj/Haus/1madeleine_haus.mtl"></a-asset-item>
       </a-assets>
 
       <a-entity
