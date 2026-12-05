@@ -46,7 +46,7 @@
           schema: {
             ziel: { type: 'selector', default: '#box' },
             faktor: { default: 5 },   // lebensgross = 5 x Modellgroesse
-            hoehe: { default: 1 },    // lebensgross so viele Meter hoeher
+            hoehe: { default: -1 },   // lebensgross so viele Meter verschoben (negativ = tiefer)
             dauer: { default: 1000 }  // Millisekunden fuer den Uebergang
           },
           init() {
