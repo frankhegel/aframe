@@ -45,7 +45,7 @@
         AFRAME.registerComponent('groesse', {
           schema: {
             ziel: { type: 'selector', default: '#box' },
-            faktor: { default: 5 },   // lebensgross = 5 x Modellgroesse
+            faktor: { default: 10 },  // lebensgross = 10 x Modellgroesse
             hoehe: { default: -1 },   // lebensgross so viele Meter verschoben (negativ = tiefer)
             dauer: { default: 1000 }  // Millisekunden fuer den Uebergang
           },
@@ -85,14 +85,14 @@
 
       <!-- Gruppe: wird von den Controllern gesetzt und gedreht -->
       <a-entity id="haus" position="0 0 -6">
-        <!-- Haus (ca. 4,4 x 1,9 x 8 m): tiefster Punkt liegt bei y = 0, deshalb Hoehe 0 -->
+        <!-- Haus (ca. 2,2 x 0,95 x 4 m): tiefster Punkt liegt bei y = 0, deshalb Hoehe 0 -->
         <a-entity obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
                   rotation="-90 360 0"
-                  scale="0.02 0.02 0.02"
+                  scale="0.01 0.01 0.01"
                   shadow="cast: true; receive: true"
         ></a-entity>
         <!-- Grasflaeche, etwas groesser als das Haus, stark durchsichtig -->
-        <a-plane position="0.12 0.002 0" rotation="-90 0 0" width="6" height="10"
+        <a-plane position="0.06 0.002 0" rotation="-90 0 0" width="3" height="5"
                  material="color: #4c9a2a; transparent: true; opacity: 0.2"
                  shadow="receive: true"></a-plane>
       </a-entity>
