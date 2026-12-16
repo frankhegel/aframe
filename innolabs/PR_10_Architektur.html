@@ -41,6 +41,36 @@
           }
         });
 
+        // Stick bewegt den Spieler (Rig) in Blickrichtung, Hoehe bleibt gleich
+        AFRAME.registerComponent('laufen', {
+          schema: {
+            rig: { type: 'selector', default: '#rig' },
+            kamera: { type: 'selector', default: '#kamera' },
+            speed: { default: 1.5 } // Meter pro Sekunde
+          },
+          init() {
+            this.x = 0;
+            this.y = 0;
+            this.q = new THREE.Quaternion();
+            this.e = new THREE.Euler();
+            const merken = e => { this.x = e.detail.x; this.y = e.detail.y; };
+            this.el.addEventListener('thumbstickmoved', merken);
+            this.el.addEventListener('trackpadmoved', merken);
+          },
+          tick(t, dt) {
+            if (Math.abs(this.x) < 0.1 && Math.abs(this.y) < 0.1) return; // Totzone
+            // nur die Drehung um die Hochachse (Blickrichtung) verwenden
+            this.data.kamera.object3D.getWorldQuaternion(this.q);
+            const yaw = this.e.setFromQuaternion(this.q, 'YXZ').y;
+            const sin = Math.sin(yaw), cos = Math.cos(yaw);
+            const weg = this.data.speed * dt / 1000;
+            // Stick nach vorne (y negativ) = vorwaerts, Stick zur Seite (x) = seitwaerts
+            const pos = this.data.rig.object3D.position;
+            pos.x += (this.x * cos + this.y * sin) * weg;
+            pos.z += (-this.x * sin + this.y * cos) * weg;
+          }
+        });
+
         // Y = lebensgross, X = zurueck auf Modellgroesse
         AFRAME.registerComponent('groesse', {
           schema: {
@@ -75,9 +105,13 @@
       </a-entity>
       <a-entity light="type: ambient; intensity: 0.99"></a-entity>
 
-      <!-- Controller: rechts setzen, links drehen (Stick) und Groesse (Y / X) -->
-      <a-entity laser-controls="hand: right" raycaster="objects: #boden" setzen="ziel: #haus"></a-entity>
-      <a-entity laser-controls="hand: left" raycaster="objects: none; showLine: false" drehen="ziel: #haus" groesse="ziel: #haus"></a-entity>
+      <!-- Rig: Kamera und Controller bewegen sich gemeinsam beim Laufen -->
+      <a-entity id="rig">
+        <a-entity id="kamera" camera look-controls wasd-controls position="0 1.6 0"></a-entity>
+        <!-- Controller: rechts setzen (Trigger) und laufen (Stick), links drehen (Stick) und Groesse (Y / X) -->
+        <a-entity laser-controls="hand: right" raycaster="objects: #boden" setzen="ziel: #haus" laufen></a-entity>
+        <a-entity laser-controls="hand: left" raycaster="objects: none; showLine: false" drehen="ziel: #haus" groesse="ziel: #haus"></a-entity>
+      </a-entity>
 
       <!-- unsichtbarer Boden fuer den Laser + Ring als Zielmarkierung -->
       <a-plane id="boden" rotation="-90 0 0" width="60" height="60" material="transparent: true; opacity: 0; depthWrite: false"></a-plane>
