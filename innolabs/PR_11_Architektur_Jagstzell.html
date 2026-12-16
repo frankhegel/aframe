@@ -95,8 +95,7 @@
 
     <a-scene xr-mode-ui="XRMode: xr" renderer="alpha: true" webxr="optionalFeatures: local-floor" shadow="type: pcfsoft">
       <a-assets>
-          <a-asset-item id="your-3Dmodel-02-o" src="obj/Haus_Jagstzell.obj"></a-asset-item>
-          <a-asset-item id="your-3Dmodel-02-m" src="obj/Haus_Jagstzell.mtl"></a-asset-item>
+          <a-asset-item id="haus-glb" src="obj/Haus_Jagstzell.glb"></a-asset-item>
       </a-assets>
 
       <a-entity
@@ -122,7 +121,7 @@
         <!-- Grundstueck (ca. 2,45 x 0,84 x 3,5 m, Massstab 1:10): Blender-Export ist Y-oben, um 180 Grad gedreht.
              Position verschiebt die Grundstuecksmitte (x 5,75 / z 3,585) in den Ursprung und den Boden (y -0,45) auf y = 0.
              Wegen der 180-Grad-Drehung sind die Vorzeichen von x und z positiv -->
-        <a-entity obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
+        <a-entity gltf-model="#haus-glb"
                   position="0.575 0.045 0.3585"
                   rotation="0 180 0"
                   scale="0.1 0.1 0.1"
