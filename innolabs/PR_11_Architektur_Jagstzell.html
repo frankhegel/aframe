@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>3D models</title>
+        <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+        <script>
+        AFRAME.registerComponent('setzen', {
+          schema: { ziel: { type: 'selector', default: '#box' } },
+          init() {
+            const boden = document.querySelector('#boden');
+            this.ring = document.querySelector('#ring').object3D;
+            this.hit = () => this.el.components.raycaster?.getIntersection(boden);
+            this.el.addEventListener('triggerup', () => {
+              const i = this.hit();
+              const obj = this.data.ziel.object3D;
+              if (i) obj.position.set(i.point.x, obj.position.y, i.point.z); // Hoehe bleibt wie im HTML
+            });
+          },
+          tick() {
+            const i = this.hit();
+            this.ring.visible = !!i;
+            if (i) this.ring.position.set(i.point.x, 0.005, i.point.z);
+          }
+        });
+
+        AFRAME.registerComponent('drehen', {
+          schema: {
+            ziel: { type: 'selector', default: '#box' },
+            speed: { default: 60 } // Grad pro Sekunde
+          },
+          init() {
+            this.x = 0;
+            const merken = e => this.x = e.detail.x;
+            this.el.addEventListener('thumbstickmoved', merken);
+            this.el.addEventListener('trackpadmoved', merken);
+          },
+          tick(t, dt) {
+            if (Math.abs(this.x) < 0.1) return; // Totzone
+            this.data.ziel.object3D.rotation.y -= this.x * THREE.MathUtils.degToRad(this.data.speed) * dt / 1000;
+          }
+        });
+
+        // Stick bewegt den Spieler (Rig) in Blickrichtung, Hoehe bleibt gleich
+        AFRAME.registerComponent('laufen', {
+          schema: {
+            rig: { type: 'selector', default: '#rig' },
+            kamera: { type: 'selector', default: '#kamera' },
+            speed: { default: 1.5 } // Meter pro Sekunde
+          },
+          init() {
+            this.x = 0;
+            this.y = 0;
+            this.q = new THREE.Quaternion();
+            this.e = new THREE.Euler();
+            const merken = e => { this.x = e.detail.x; this.y = e.detail.y; };
+            this.el.addEventListener('thumbstickmoved', merken);
+            this.el.addEventListener('trackpadmoved', merken);
+          },
+          tick(t, dt) {
+            if (Math.abs(this.x) < 0.1 && Math.abs(this.y) < 0.1) return; // Totzone
+            // nur die Drehung um die Hochachse (Blickrichtung) verwenden
+            this.data.kamera.object3D.getWorldQuaternion(this.q);
+            const yaw = this.e.setFromQuaternion(this.q, 'YXZ').y;
+            const sin = Math.sin(yaw), cos = Math.cos(yaw);
+            const weg = this.data.speed * dt / 1000;
+            // Stick nach vorne (y negativ) = vorwaerts, Stick zur Seite (x) = seitwaerts
+            const pos = this.data.rig.object3D.position;
+            pos.x += (this.x * cos + this.y * sin) * weg;
+            pos.z += (-this.x * sin + this.y * cos) * weg;
+          }
+        });
+
+        // Y = lebensgross, X = zurueck auf Modellgroesse
+        AFRAME.registerComponent('groesse', {
+          schema: {
+            ziel: { type: 'selector', default: '#box' },
+            faktor: { default: 10 },  // lebensgross = 10 x Modellgroesse
+            hoehe: { default: -1 },   // lebensgross so viele Meter verschoben (negativ = tiefer)
+            dauer: { default: 1000 }  // Millisekunden fuer den Uebergang
+          },
+          init() {
+            const setzeGroesse = (s, y) => {
+              const anim = { dur: this.data.dauer, easing: 'easeInOutQuad' };
+              this.data.ziel.setAttribute('animation__groesse', { ...anim, property: 'scale', to: `${s} ${s} ${s}` });
+              this.data.ziel.setAttribute('animation__hoehe', { ...anim, property: 'object3D.position.y', to: y });
+            };
+            this.el.addEventListener('ybuttondown', () => setzeGroesse(this.data.faktor, this.data.hoehe));
+            this.el.addEventListener('xbuttondown', () => setzeGroesse(1, 0));
+          }
+        });
+        </script>
+    </head>
+<body>
+
+    <a-scene xr-mode-ui="XRMode: xr" renderer="alpha: true" webxr="optionalFeatures: local-floor" shadow="type: pcfsoft">
+      <a-assets>
+          <a-asset-item id="your-3Dmodel-02-o" src="obj/Haus_Jagstzell.obj"></a-asset-item>
+          <a-asset-item id="your-3Dmodel-02-m" src="obj/Haus_Jagstzell.mtl"></a-asset-item>
+      </a-assets>
+
+      <a-entity
+        light="type: directional; color: #aa8888; intensity: 1.8; castShadow: true"
+        position="-3.5 5 4">
+      </a-entity>
+      <a-entity light="type: ambient; intensity: 0.99"></a-entity>
+
+      <!-- Rig: Kamera und Controller bewegen sich gemeinsam beim Laufen -->
+      <a-entity id="rig">
+        <a-entity id="kamera" camera look-controls wasd-controls position="0 1.6 0"></a-entity>
+        <!-- Controller: rechts setzen (Trigger) und laufen (Stick), links drehen (Stick) und Groesse (Y / X) -->
+        <a-entity laser-controls="hand: right" raycaster="objects: #boden" setzen="ziel: #haus" laufen></a-entity>
+        <a-entity laser-controls="hand: left" raycaster="objects: none; showLine: false" drehen="ziel: #haus" groesse="ziel: #haus"></a-entity>
+      </a-entity>
+
+      <!-- unsichtbarer Boden fuer den Laser + Ring als Zielmarkierung -->
+      <a-plane id="boden" rotation="-90 0 0" width="60" height="60" material="transparent: true; opacity: 0; depthWrite: false"></a-plane>
+      <a-ring id="ring" rotation="-90 0 0" radius-inner="0.08" radius-outer="0.09" material="shader: flat" visible="false"></a-ring>
+
+      <!-- Gruppe: wird von den Controllern gesetzt und gedreht -->
+      <a-entity id="haus" position="0 0 -6">
+        <!-- Grundstueck (ca. 2,45 x 0,84 x 3,5 m, Massstab 1:10): Blender-Export ist Y-oben, um 180 Grad gedreht.
+             Position verschiebt die Grundstuecksmitte (x 5,75 / z 3,585) in den Ursprung und den Boden (y -0,45) auf y = 0.
+             Wegen der 180-Grad-Drehung sind die Vorzeichen von x und z positiv -->
+        <a-entity obj-model="obj: #your-3Dmodel-02-o; mtl: #your-3Dmodel-02-m"
+                  position="0.575 0.045 0.3585"
+                  rotation="0 180 0"
+                  scale="0.1 0.1 0.1"
+                  shadow="cast: true; receive: true"
+        ></a-entity>
+        <!-- Grasflaeche, etwas groesser als das Grundstueck, stark durchsichtig -->
+        <a-plane position="0 0.002 0" rotation="-90 0 0" width="2.8" height="3.8"
+                 material="color: #4c9a2a; transparent: true; opacity: 0.2"
+                 shadow="receive: true"></a-plane>
+      </a-entity>
+
+      <!-- Himmel nur in VR / am Bildschirm, in AR ausgeblendet -->
+      <a-sky color="#9ddCee" hide-on-enter-ar></a-sky>
+
+    </a-scene>
+</body>
+</html>
